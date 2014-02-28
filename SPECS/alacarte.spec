@@ -2,7 +2,7 @@
 
 Name:           alacarte
 Version:        3.7.90
-Release:        1%{?dist}
+Release:        8%{?dist}
 Summary:        Menu editor for the GNOME desktop
 
 Group:          Applications/System
@@ -10,6 +10,21 @@ License:        LGPLv2+
 URL:            http://www.gnome.org
 #VCS: git:git://git.gnome.org/alacarte
 Source0:        http://download.gnome.org/sources/alacarte/3.7/%{name}-%{version}.tar.xz
+Source1:	alacarte.1
+
+Patch0: commit-0d7f351
+Patch1: commit-e8f3c73
+Patch2: commit-f1c0f97
+Patch3: commit-fab91e9
+Patch4: commit-d1920ec
+Patch5: 0001-Remove-the-Help-button.patch
+Patch6: 0001-Make-the-Restore-button-work.patch
+Patch7: 0001-ItemEditor-Make-sure-to-include-the-extension-in-the.patch
+Patch8: 0001-MainWindow-Add-back-main_window.patch
+Patch9: 0001-ItemEditor-Fix-validity-check.patch
+Patch10: 0002-ItemEditor-Make-sure-that-we-have-a-valid-Exec-line.patch
+Patch11: 0001-Fix-creating-new-menus.patch
+Patch12: 0001-Fix-creating-new-items.patch
 
 BuildArch:      noarch
 
@@ -34,6 +49,19 @@ should work with any desktop environment that uses this specification.
 
 %prep
 %setup -q
+%patch0 -p1
+%patch1 -p1
+%patch2 -p1
+%patch3 -p1
+%patch4 -p1
+%patch5 -p1
+%patch6 -p1
+%patch7 -p1
+%patch8 -p1
+%patch9 -p1
+%patch10 -p1
+%patch11 -p1
+%patch12 -p1
 
 autoreconf -i -f
 
@@ -44,6 +72,9 @@ make %{?_smp_mflags}
 
 %install
 make install DESTDIR=$RPM_BUILD_ROOT INSTALL='install -p'
+
+install -D -m 644 %{SOURCE1} $RPM_BUILD_ROOT%{_mandir}/man1/alacarte.1
+gzip $RPM_BUILD_ROOT%{_mandir}/man1/alacarte.1
 
 # desktop-file-install can't manipulate NotShowIn
 sed -i -e 's/NotShowIn=KDE;/OnlyShowIn=GNOME;/' \
@@ -81,9 +112,38 @@ gtk-update-icon-cache %{_datadir}/icons/hicolor &>/dev/null || :
 %{_datadir}/icons/hicolor/32x32/apps/alacarte.png
 %{_datadir}/icons/hicolor/48x48/apps/alacarte.png
 %{_datadir}/icons/hicolor/256x256/apps/alacarte.png
+%{_mandir}/man1/alacarte.1.gz
 
 
 %changelog
+* Fri Feb 28 2014 Matthias Clasen <mclasen@redhat.com> - 3.7.90-8
+- Put new items in the correct menu
+Resolves: #1040403 
+
+* Wed Feb 26 2014 Matthias Clasen <mclasen@redhat.com> - 3.7.90-7
+- Make adding menus and items work
+Resolves: #1070228
+Resolves: #1070229
+
+* Mon Feb 17 2014 Matthias Clasen <mclasen@redhat.com> - 3.7.90-6
+- Make the restore button work
+Resolves: #1040491
+
+* Fri Feb  7 2014 Matthias Clasen <mclasen@redhat.com> - 3.7.90-5
+- Add a man page
+
+* Fri Dec 27 2013 Daniel Mach <dmach@redhat.com> - 3.7.90-4
+- Mass rebuild 2013-12-27
+
+* Thu Dec 12 2013 Matthias Clasen <mclasen@redhat.com> - 3.7.90-3
+- Remove the non-functional help button
+- Resolves: #1040398 
+
+* Thu Dec 12 2013 Matthias Clasen <mclasen@redhat.com> - 3.7.90-2
+- Backport some upstream fixes
+- Resolves: #1036849 
+- Resolves: #1036864 
+
 * Thu Feb 28 2013 Jasper St. Pierre <jstpierre@mecheye.net> - 3.7.90-1
 - Update to 3.7.90
 
