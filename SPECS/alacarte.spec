@@ -1,30 +1,15 @@
 %{!?python_sitelib: %define python_sitelib %(%{__python} -c "from distutils.sysconfig import get_python_lib; print get_python_lib()")}
 
 Name:           alacarte
-Version:        3.7.90
-Release:        8%{?dist}
+Version:        3.11.91
+Release:        1%{?dist}
 Summary:        Menu editor for the GNOME desktop
 
 Group:          Applications/System
 License:        LGPLv2+
 URL:            http://www.gnome.org
 #VCS: git:git://git.gnome.org/alacarte
-Source0:        http://download.gnome.org/sources/alacarte/3.7/%{name}-%{version}.tar.xz
-Source1:	alacarte.1
-
-Patch0: commit-0d7f351
-Patch1: commit-e8f3c73
-Patch2: commit-f1c0f97
-Patch3: commit-fab91e9
-Patch4: commit-d1920ec
-Patch5: 0001-Remove-the-Help-button.patch
-Patch6: 0001-Make-the-Restore-button-work.patch
-Patch7: 0001-ItemEditor-Make-sure-to-include-the-extension-in-the.patch
-Patch8: 0001-MainWindow-Add-back-main_window.patch
-Patch9: 0001-ItemEditor-Fix-validity-check.patch
-Patch10: 0002-ItemEditor-Make-sure-that-we-have-a-valid-Exec-line.patch
-Patch11: 0001-Fix-creating-new-menus.patch
-Patch12: 0001-Fix-creating-new-items.patch
+Source0:        http://download.gnome.org/sources/alacarte/3.11/%{name}-%{version}.tar.xz
 
 BuildArch:      noarch
 
@@ -36,6 +21,8 @@ BuildRequires:  intltool
 BuildRequires:  desktop-file-utils
 BuildRequires:  autoconf
 BuildRequires:  automake
+BuildRequires:  libxslt
+BuildRequires:  docbook-style-xsl
 Requires:       gnome-menus >= 3.2.0.1
 Requires:       gtk3
 Requires:       pygobject3
@@ -49,19 +36,6 @@ should work with any desktop environment that uses this specification.
 
 %prep
 %setup -q
-%patch0 -p1
-%patch1 -p1
-%patch2 -p1
-%patch3 -p1
-%patch4 -p1
-%patch5 -p1
-%patch6 -p1
-%patch7 -p1
-%patch8 -p1
-%patch9 -p1
-%patch10 -p1
-%patch11 -p1
-%patch12 -p1
 
 autoreconf -i -f
 
@@ -72,9 +46,6 @@ make %{?_smp_mflags}
 
 %install
 make install DESTDIR=$RPM_BUILD_ROOT INSTALL='install -p'
-
-install -D -m 644 %{SOURCE1} $RPM_BUILD_ROOT%{_mandir}/man1/alacarte.1
-gzip $RPM_BUILD_ROOT%{_mandir}/man1/alacarte.1
 
 # desktop-file-install can't manipulate NotShowIn
 sed -i -e 's/NotShowIn=KDE;/OnlyShowIn=GNOME;/' \
@@ -116,6 +87,10 @@ gtk-update-icon-cache %{_datadir}/icons/hicolor &>/dev/null || :
 
 
 %changelog
+* Thu Nov 24 2016 Kalev Lember <klember@redhat.com> - 3.11.91-1
+- Update to 3.11.91
+- Resolves: #1386773
+
 * Fri Feb 28 2014 Matthias Clasen <mclasen@redhat.com> - 3.7.90-8
 - Put new items in the correct menu
 Resolves: #1040403 
